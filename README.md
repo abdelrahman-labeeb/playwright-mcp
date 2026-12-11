@@ -1,0 +1,75 @@
+# Playwright end-to-end tests
+
+This TypeScript project uses Playwright Test to run browser tests against the live [SauceDemo site](https://www.saucedemo.com/). Run the commands below from the project root.
+
+## Setup
+
+Use Node.js 24, as specified by `.nvmrc`. If you use nvm, run `nvm install` and `nvm use` first.
+
+```bash
+npm ci
+npx playwright install
+```
+
+On Linux, if browser system dependencies are missing, run `npx playwright install --with-deps`. The suite needs network access to SauceDemo. The site's public demo credentials are set in `tests/saucedemo/pages/login.page.ts`.
+
+The default [Playwright configuration](playwright.config.ts) discovers specs recursively under `tests/` and runs them in Chromium, Firefox, and WebKit. [The browser-channel configuration](playwright.channels.config.ts) defines Google Chrome and Microsoft Edge separately. To use those commands, install the corresponding browser or run `npx playwright install chrome` or `npx playwright install msedge`.
+
+## Run the tests
+
+| Command | What it runs |
+| --- | --- |
+| `npm test` | All sites in headless Chromium, Firefox, and WebKit |
+| `npm run test:headed` | All sites in the default browsers with visible windows |
+| `npm run test:chromium` | All sites in Chromium |
+| `npm run test:firefox` | All sites in Firefox |
+| `npm run test:webkit` | All sites in WebKit |
+| `npm run test:chrome` | All sites in Google Chrome |
+| `npm run test:edge` | All sites in Microsoft Edge |
+| `npm run test:saucedemo` | Only SauceDemo in the default browsers |
+
+Use `npm run` for package scripts. Pass extra Playwright flags after `--`. Headed mode requires a graphical session.
+
+```bash
+# SauceDemo in headed Firefox
+npm run test:saucedemo -- --project=firefox --headed
+
+# SauceDemo in Google Chrome
+npm run test:chrome -- tests/saucedemo/
+
+# Only the checkout spec in Chromium
+npm run test:chromium -- tests/saucedemo/checkout.spec.ts
+
+# List the discovered SauceDemo tests
+npm run test:saucedemo -- --list
+
+# Open the HTML report from the last run
+npx playwright show-report
+
+# Check TypeScript
+npx tsc --noEmit
+```
+
+## Project structure
+
+```text
+tests/
+└── saucedemo/
+    ├── authentication.spec.ts     # Sign-in, locked-out user, and sign-out
+    ├── catalog.spec.ts            # Sorting and product details
+    ├── cart.spec.ts               # Adding, removing, and retaining items
+    ├── checkout.spec.ts           # Form validation and order completion
+    ├── fixtures.ts                # Supplies page objects to each test
+    └── pages/
+        ├── login.page.ts
+        ├── catalog.page.ts
+        ├── product-details.page.ts
+        ├── cart.page.ts
+        ├── checkout.page.ts       # Information, overview, and confirmation
+        ├── header.ts              # Shared menu and cart controls
+        └── products.ts            # Product data and shared card locator
+```
+
+Page objects own selectors and reusable actions. The SauceDemo fixture configures `data-test` for `getByTestId()` and provides page objects through the `sauce` fixture. Prefer test IDs and scope repeated IDs to the relevant product or section. Use an exact accessible role and name when a control lacks a test ID. Check each action with a web-first assertion. For navigation, check the page title and a screen-specific element because SauceDemo shares the `Swag Labs` title across screens.
+
+For another site, create a sibling directory such as `tests/example-site/` with its own specs and page objects. Run that site with `npm test -- tests/example-site/`, or add a matching alias in `package.json` using `test:saucedemo` as the pattern.
