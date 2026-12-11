@@ -52,6 +52,8 @@ npx tsc --noEmit
 
 Each run saves its HTML report in a separate folder under `playwright-report/`. The folder name includes the UTC run timestamp to the millisecond and the process ID. GitHub Actions uploads the report folder as part of the Playwright report artifact.
 
+On unexpected SauceDemo failures in CI, Playwright captures a screenshot of the current page. The PNG filename includes the test name and the UTC capture time to the millisecond. Screenshots appear in the HTML report and in the `playwright-failure-screenshots` workflow artifact when captures are available.
+
 ## Project structure
 
 ```text
