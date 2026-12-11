@@ -6,6 +6,9 @@ on:
   pull_request:
     branches: [main, master]
   workflow_dispatch:
+  schedule:
+    # 09:17 Berlin time on December 12–18. The first step also checks the year.
+    - cron: '17 8 12-18 12 *'
 
 permissions:
   contents: read
@@ -14,42 +17,55 @@ jobs:
   test:
     name: Run Playwright tests
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     env:
       CI: 'true'
       PLAYWRIGHT_HTML_OPEN: never
     steps:
+      - name: Check scheduled run window
+        id: schedule-window
+        if: github.event_name == 'schedule'
+        run: |
+          case "$(TZ=Europe/Berlin date +%F)" in
+            2026-12-1[2-8]) echo 'active=true' >> "$GITHUB_OUTPUT" ;;
+          esac
+
       - name: Check out repository
+        if: github.event_name != 'schedule' || steps.schedule-window.outputs.active == 'true'
         uses: actions/checkout@v4
 
       - name: Set up Node.js
+        if: github.event_name != 'schedule' || steps.schedule-window.outputs.active == 'true'
         uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
           cache: npm
 
       - name: Install npm dependencies
+        if: github.event_name != 'schedule' || steps.schedule-window.outputs.active == 'true'
         run: npm ci
 
       - name: Install Playwright browsers and system dependencies
+        if: github.event_name != 'schedule' || steps.schedule-window.outputs.active == 'true'
         run: npx playwright install --with-deps chromium firefox webkit
 
       - name: Run Playwright tests
+        if: github.event_name != 'schedule' || steps.schedule-window.outputs.active == 'true'
         run: npm test
 
       - name: Upload Playwright report
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && (github.event_name != 'schedule' || steps.schedule-window.outputs.active == 'true') }}
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report
           path: playwright-report/
-          retention-days: 30
+          retention-days: 7
 
       - name: Upload failure screenshots
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && (github.event_name != 'schedule' || steps.schedule-window.outputs.active == 'true') }}
         uses: actions/upload-artifact@v4
         with:
           name: playwright-failure-screenshots
           path: test-results/**/failure-*.png
           if-no-files-found: ignore
-          retention-days: 30
+          retention-days: 7
