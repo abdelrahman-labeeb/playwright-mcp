@@ -3,11 +3,13 @@ import { productCard, type Product } from './products';
 
 export class CatalogPage {
   readonly heading;
+  readonly productList;
   readonly sortControl;
   readonly prices;
 
   constructor(private readonly page: Page) {
     this.heading = page.getByTestId('title');
+    this.productList = page.getByTestId('inventory-list');
     this.sortControl = page.getByTestId('product-sort-container');
     this.prices = page.getByTestId('inventory-item-price');
   }
