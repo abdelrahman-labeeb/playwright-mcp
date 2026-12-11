@@ -11,7 +11,8 @@
     "test:webkit": "playwright test --project=webkit",
     "test:chrome": "playwright test --config=playwright.channels.config.ts --project=chrome",
     "test:edge": "playwright test --config=playwright.channels.config.ts --project=edge",
-    "test:saucedemo": "playwright test tests/saucedemo/"
+    "test:saucedemo": "playwright test tests/saucedemo/",
+    "test:lambdatest": "playwright test tests/lambdatest/"
   },
   "keywords": [],
   "author": "",

@@ -1,6 +1,6 @@
 # Playwright end-to-end tests
 
-This TypeScript project uses Playwright Test to run browser tests against the live [SauceDemo site](https://www.saucedemo.com/). Run the commands below from the project root.
+This TypeScript project uses Playwright Test to run browser tests against the live [SauceDemo site](https://www.saucedemo.com/) and [LambdaTest Ecommerce Playground](https://ecommerce-playground.lambdatest.io/). Run the commands below from the project root.
 
 ## Setup
 
@@ -11,7 +11,7 @@ npm ci
 npx playwright install
 ```
 
-On Linux, if browser system dependencies are missing, run `npx playwright install --with-deps`. The suite needs network access to SauceDemo. The site's public demo credentials are set in `tests/saucedemo/pages/login.page.ts`.
+On Linux, if browser system dependencies are missing, run `npx playwright install --with-deps`. The suites need network access to their respective demo sites. The site's public demo credentials are set in `tests/saucedemo/pages/login.page.ts`.
 
 The default [Playwright configuration](playwright.config.ts) discovers specs recursively under `tests/` and runs them in Chromium, Firefox, and WebKit. [The browser-channel configuration](playwright.channels.config.ts) defines Google Chrome and Microsoft Edge separately. To use those commands, install the corresponding browser or run `npx playwright install chrome` or `npx playwright install msedge`.
 
@@ -27,6 +27,7 @@ The default [Playwright configuration](playwright.config.ts) discovers specs rec
 | `npm run test:chrome` | All sites in Google Chrome |
 | `npm run test:edge` | All sites in Microsoft Edge |
 | `npm run test:saucedemo` | Only SauceDemo in the default browsers |
+| `npm run test:lambdatest` | Only the five LambdaTest Ecommerce Playground tests in the default browsers |
 
 Use `npm run` for package scripts. Pass extra Playwright flags after `--`. Headed mode requires a graphical session.
 
@@ -77,3 +78,26 @@ tests/
 Page objects own selectors and reusable actions. The SauceDemo fixture configures `data-test` for `getByTestId()` and provides page objects through the `sauce` fixture. Prefer test IDs and scope repeated IDs to the relevant product or section. Use an exact accessible role and name when a control lacks a test ID. Check each action with a web-first assertion. For navigation, check the page title and a screen-specific element because SauceDemo shares the `Swag Labs` title across screens.
 
 For another site, create a sibling directory such as `tests/example-site/` with its own specs and page objects. Run that site with `npm test -- tests/example-site/`, or add a matching alias in `package.json` using `test:saucedemo` as the pattern.
+
+## LambdaTest Ecommerce Playground
+
+```bash
+npm run test:lambdatest -- --project=chromium
+```
+
+| Spec | Coverage |
+| --- | --- |
+| `tests/lambdatest/category-browsing.spec.ts` | Open Cameras from the home page and find a category product |
+| `tests/lambdatest/search.spec.ts` | Find iPhone products through the header search |
+| `tests/lambdatest/product-details.spec.ts` | View the iPhone's availability and purchase control |
+| `tests/lambdatest/cart.spec.ts` | Add one iPhone and remove it from the cart |
+| `tests/lambdatest/checkout.spec.ts` | Open checkout and verify the cart item |
+
+The fixtures in `tests/lambdatest/fixtures.ts` provide the page objects in
+`tests/lambdatest/pages/` and set up an isolated cart for each cart and
+checkout test. The checkout test ends on the checkout screen.
+
+For LambdaTest locators, use `getByTestId()` where the storefront exposes a
+test ID. The covered controls use existing HTML IDs, scoped exact accessible
+names, or route identifiers such as product IDs and slugs. The iPhone search
+assertion uses its product URL because several results share the same title.
