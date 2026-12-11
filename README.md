@@ -43,12 +43,14 @@ npm run test:chromium -- tests/saucedemo/checkout.spec.ts
 # List the discovered SauceDemo tests
 npm run test:saucedemo -- --list
 
-# Open the HTML report from the last run
-npx playwright show-report
+# Open a specific HTML report using the folder printed after the run
+npx playwright show-report playwright-report/2026-12-11T08-30-00.123Z-12345
 
 # Check TypeScript
 npx tsc --noEmit
 ```
+
+Each run saves its HTML report in a separate folder under `playwright-report/`. The folder name includes the UTC run timestamp to the millisecond and the process ID. GitHub Actions uploads the report folder as part of the Playwright report artifact.
 
 ## Project structure
 

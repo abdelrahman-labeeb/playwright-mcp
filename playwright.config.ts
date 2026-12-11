@@ -1,5 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
+const reportTimestamp = new Date().toISOString();
+const reportFolder = `playwright-report/${reportTimestamp.replaceAll(':', '-')}-${process.pid}`;
+
 export default defineConfig({
   testDir: './tests',
   /* Run tests in files in parallel */
@@ -10,8 +13,10 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   /* Opt out of parallel tests on CI. */
   workers: process.env.CI ? 1 : undefined,
-  /* Reporter to use. See https://playwright.dev/docs/test-reporters */
-  reporter: 'html',
+  reporter: [
+    ['list'],
+    ['html', { outputFolder: reportFolder, title: `Playwright report — ${reportTimestamp}` }],
+  ],
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
