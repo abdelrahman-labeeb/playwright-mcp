@@ -7,11 +7,14 @@ test.beforeEach(async ({ sauce }) => {
 });
 
 test('sorts the catalog by price from low to high', async ({ sauce }) => {
-  await sauce.catalog.sortByPriceAscending();
+  const prices = sauce.catalog.prices;
+  await expect(prices.first()).toBeVisible();
+  const originalPrices = await prices.allTextContents();
+  const numericPrice = (text: string) => Number(text.replace(/[$,]/g, ''));
+  const expectedPrices = [...originalPrices].sort((a, b) => numericPrice(a) - numericPrice(b));
 
-  await expect(sauce.catalog.prices).toHaveText([
-    '$7.99', '$9.99', '$15.99', '$15.99', '$29.99', '$49.99',
-  ]);
+  await sauce.catalog.sortByPriceAscending();
+  await expect(prices).toHaveText(expectedPrices);
 });
 
 test('opens product details and returns to the catalog', async ({ sauce }) => {
