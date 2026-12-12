@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test';
+import { sauceDemoUrl } from '../../site-urls';
 
 export class LoginPage {
   readonly container;
@@ -16,7 +17,7 @@ export class LoginPage {
   }
 
   async signIn(username = 'standard_user') {
-    await this.page.goto('https://www.saucedemo.com');
+    await this.page.goto(sauceDemoUrl);
     await expect(this.page).toHaveTitle('Swag Labs');
     await expect(this.container).toBeVisible();
 

@@ -1,10 +1,11 @@
 import type { Page } from '@playwright/test';
+import { lambdaTestUrl } from '../../site-urls';
 
 export class StorefrontPage {
   constructor(private readonly page: Page) {}
 
   async open() {
-    await this.page.goto('https://ecommerce-playground.lambdatest.io', { waitUntil: 'domcontentloaded' });
+    await this.page.goto(lambdaTestUrl, { waitUntil: 'domcontentloaded' });
   }
 
   async searchFor(product: string) {

@@ -14,6 +14,7 @@ export default defineConfig({
   /* Limit parallelism on CI. */
   workers: process.env.CI ? 2 : undefined,
   reporter: [
+    ['./reporters/environment.ts', { reportFolder }],
     ['list'],
     ['html', { outputFolder: reportFolder, title: `Playwright report — ${reportTimestamp}` }],
   ],
@@ -32,12 +33,12 @@ export default defineConfig({
 
     {
       name: 'firefox',
-      use: { ...devices['Desktop Firefox'] },
+      use: { ...devices['Desktop Firefox'], browserName: 'firefox' },
     },
 
     {
       name: 'webkit',
-      use: { ...devices['Desktop Safari'] },
+      use: { ...devices['Desktop Safari'], browserName: 'webkit' },
     },
   ],
 });
