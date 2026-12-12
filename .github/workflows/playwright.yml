@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   test:
-    name: Run Playwright tests
+    name: Run Chrome and mobile Playwright tests
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
@@ -45,14 +45,14 @@ jobs:
 
       - name: Install Playwright browsers and system dependencies
         if: github.event_name != 'schedule' || steps.schedule-year.outputs.year == '2026'
-        run: npx playwright install --with-deps chromium firefox webkit
+        run: npx playwright install --with-deps chrome chromium webkit
 
-      - name: Run Playwright tests
+      - name: Run Chrome and mobile Playwright tests
         id: playwright
         if: github.event_name != 'schedule' || steps.schedule-year.outputs.year == '2026'
         run: |
           echo "report_timestamp=$(date -u +'%Y-%m-%dT%H-%M-%SZ')" >> "$GITHUB_OUTPUT"
-          npm test
+          npm test -- --config=playwright.ci.config.ts
 
       - name: Upload Playwright report
         if: ${{ !cancelled() && steps.playwright.outputs.report_timestamp != '' }}

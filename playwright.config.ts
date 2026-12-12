@@ -27,7 +27,7 @@ export default defineConfig({
     trace: 'on-first-retry',
   },
 
-  /* Configure projects for major browsers */
+  /* Configure desktop browsers and mobile emulation */
   projects: [
     {
       name: 'chromium',
@@ -42,6 +42,15 @@ export default defineConfig({
     {
       name: 'webkit',
       use: { ...devices['Desktop Safari'], browserName: 'webkit' },
+    },
+    {
+      name: 'Mobile Chrome',
+      use: { ...devices['Galaxy S24'] },
+    },
+
+    {
+      name: 'Mobile Safari',
+      use: { ...devices['iPhone 16'], browserName: 'webkit' },
     },
   ],
 });

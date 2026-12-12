@@ -9,6 +9,8 @@
     "test:chromium": "playwright test --project=chromium",
     "test:firefox": "playwright test --project=firefox",
     "test:webkit": "playwright test --project=webkit",
+    "test:mobile-chrome": "playwright test --project=\"Mobile Chrome\"",
+    "test:mobile-safari": "playwright test --project=\"Mobile Safari\"",
     "test:chrome": "playwright test --config=playwright.channels.config.ts --project=chrome",
     "test:edge": "playwright test --config=playwright.channels.config.ts --project=edge",
     "test:saucedemo": "playwright test tests/saucedemo/",

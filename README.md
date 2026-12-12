@@ -13,17 +13,19 @@ npx playwright install
 
 On Linux, if browser system dependencies are missing, run `npx playwright install --with-deps`. The suites need network access to their respective demo sites. The site's public demo credentials are set in `tests/saucedemo/pages/login.page.ts`.
 
-The default [Playwright configuration](playwright.config.ts) discovers specs recursively under `tests/` and runs them in Chromium, Firefox, and WebKit. [The browser-channel configuration](playwright.channels.config.ts) defines Google Chrome and Microsoft Edge separately. To use those commands, install the corresponding browser or run `npx playwright install chrome` or `npx playwright install msedge`.
+The default [Playwright configuration](playwright.config.ts) discovers specs recursively under `tests/` and runs them in Chromium, Firefox, WebKit, Mobile Chrome, and Mobile Safari. The mobile projects emulate a Samsung Galaxy S24 in Chromium and an iPhone 16 in WebKit. [The browser-channel configuration](playwright.channels.config.ts) defines Google Chrome and Microsoft Edge separately. To use those commands, install the corresponding browser or run `npx playwright install chrome` or `npx playwright install msedge`.
 
 ## Run the tests
 
 | Command | What it runs |
 | --- | --- |
-| `npm test` | All sites in headless Chromium, Firefox, and WebKit |
+| `npm test` | All sites in all five default projects in headless mode |
 | `npm run test:headed` | All sites in the default browsers with visible windows |
 | `npm run test:chromium` | All sites in Chromium |
 | `npm run test:firefox` | All sites in Firefox |
 | `npm run test:webkit` | All sites in WebKit |
+| `npm run test:mobile-chrome` | All sites in Mobile Chrome (Samsung Galaxy S24) |
+| `npm run test:mobile-safari` | All sites in Mobile Safari (iPhone 16) |
 | `npm run test:chrome` | All sites in Google Chrome |
 | `npm run test:edge` | All sites in Microsoft Edge |
 | `npm run test:saucedemo` | Only SauceDemo in the default browsers |
@@ -51,7 +53,7 @@ npx playwright show-report test-results/reporter/2026-12-11T08-30-00.123Z-12345
 npx tsc --noEmit
 ```
 
-Each run saves its HTML report in a separate folder under `test-results/reporter/`. The folder and HTML filename include the UTC run timestamp to the millisecond and the process ID. Open the run folder with `show-report` so report assets load correctly. GitHub Actions uploads the report directory as the Playwright report artifact.
+Each run saves its HTML report in a separate folder under `test-results/reporter/`. The folder and HTML filename include the UTC run timestamp to the millisecond and the process ID. Open the run folder with `show-report` so report assets load correctly. GitHub Actions runs Google Chrome, Mobile Chrome, and Mobile Safari using the [CI configuration](playwright.ci.config.ts) and uploads the report directory as the Playwright report artifact.
 
 The [environment reporter](reporters/environment.ts) prints system and run information before the tests start. Expand **Metadata** in the HTML report to see the same details, including the operating system, CPU architecture, Node.js, npm, Playwright and TypeScript versions, browser versions, worker and retry settings, and GitHub Actions run details when available.
 
