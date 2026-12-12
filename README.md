@@ -53,26 +53,43 @@ npx tsc --noEmit
 
 Each run saves its HTML report in a separate folder under `test-results/reporter/`. The folder and HTML filename include the UTC run timestamp to the millisecond and the process ID. Open the run folder with `show-report` so report assets load correctly. GitHub Actions uploads the report directory as the Playwright report artifact.
 
+The [environment reporter](reporters/environment.ts) prints system and run information before the tests start. Expand **Metadata** in the HTML report to see the same details, including the operating system, CPU architecture, Node.js, npm, Playwright and TypeScript versions, browser versions, worker and retry settings, and GitHub Actions run details when available.
+
 On unexpected SauceDemo failures in CI, Playwright captures a screenshot of the current page. The PNG filename includes the test name and the UTC capture time to the millisecond. Screenshots appear in the HTML report and in the `playwright-failure-screenshots` workflow artifact when captures are available.
 
 ## Project structure
 
 ```text
-tests/
-└── saucedemo/
-    ├── authentication.spec.ts     # Sign-in, locked-out user, and sign-out
-    ├── catalog.spec.ts            # Sorting and product details
-    ├── cart.spec.ts               # Adding, removing, and retaining items
-    ├── checkout.spec.ts           # Form validation and order completion
-    ├── fixtures.ts                # Supplies page objects to each test
-    └── pages/
-        ├── login.page.ts
-        ├── catalog.page.ts
-        ├── product-details.page.ts
-        ├── cart.page.ts
-        ├── checkout.page.ts       # Information, overview, and confirmation
-        ├── header.ts              # Shared menu and cart controls
-        └── products.ts            # Product data and shared card locator
+├── reporters/
+│   └── environment.ts             # CLI and HTML report system information
+└── tests/
+    ├── site-urls.ts               # Demo site URLs shared with the reporter
+    ├── lambdatest/
+    │   ├── category-browsing.spec.ts
+    │   ├── search.spec.ts
+    │   ├── product-details.spec.ts
+    │   ├── cart.spec.ts
+    │   ├── checkout.spec.ts
+    │   ├── fixtures.ts
+    │   └── pages/
+    │       ├── storefront.page.ts
+    │       ├── catalog.page.ts
+    │       ├── cart.page.ts
+    │       └── checkout.page.ts
+    └── saucedemo/
+        ├── authentication.spec.ts # Sign-in, locked-out user, and sign-out
+        ├── catalog.spec.ts        # Sorting and product details
+        ├── cart.spec.ts           # Adding, removing, and retaining items
+        ├── checkout.spec.ts       # Form validation and order completion
+        ├── fixtures.ts            # Supplies page objects to each test
+        └── pages/
+            ├── login.page.ts
+            ├── catalog.page.ts
+            ├── product-details.page.ts
+            ├── cart.page.ts
+            ├── checkout.page.ts   # Information, overview, and confirmation
+            ├── header.ts          # Shared menu and cart controls
+            └── products.ts        # Product data and shared card locator
 ```
 
 Page objects own selectors and reusable actions. The SauceDemo fixture configures `data-test` for `getByTestId()` and provides page objects through the `sauce` fixture. Prefer test IDs and scope repeated IDs to the relevant product or section. Use an exact accessible role and name when a control lacks a test ID. Check each action with a web-first assertion. For navigation, check the page title and a screen-specific element because SauceDemo shares the `Swag Labs` title across screens.
