@@ -1,10 +1,12 @@
 name: Playwright Tests
 
 on:
+  push:
+    branches: [main, master]
   pull_request:
     branches: [main, master]
   schedule:
-    - cron: '*/5 * * * *'
+    - cron: '0 6 13-18 12 *'
       timezone: 'Europe/Berlin'
   workflow_dispatch:
 
@@ -20,26 +22,37 @@ jobs:
       CI: 'true'
       PLAYWRIGHT_HTML_OPEN: never
     steps:
+      - name: Check scheduled run year
+        id: schedule-year
+        if: github.event_name == 'schedule'
+        run: |
+          echo "year=$(TZ=Europe/Berlin date +%Y)" >> "$GITHUB_OUTPUT"
+
       - name: Check out repository
+        if: github.event_name != 'schedule' || steps.schedule-year.outputs.year == '2026'
         uses: actions/checkout@v4
 
       - name: Set up Node.js
+        if: github.event_name != 'schedule' || steps.schedule-year.outputs.year == '2026'
         uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
           cache: npm
 
       - name: Install npm dependencies
+        if: github.event_name != 'schedule' || steps.schedule-year.outputs.year == '2026'
         run: npm ci
 
       - name: Install Playwright browsers and system dependencies
+        if: github.event_name != 'schedule' || steps.schedule-year.outputs.year == '2026'
         run: npx playwright install --with-deps chromium firefox webkit
 
       - name: Run Playwright tests
+        if: github.event_name != 'schedule' || steps.schedule-year.outputs.year == '2026'
         run: npm test
 
       - name: Upload Playwright report
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && (github.event_name != 'schedule' || steps.schedule-year.outputs.year == '2026') }}
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report
@@ -47,7 +60,7 @@ jobs:
           retention-days: 7
 
       - name: Upload failure screenshots
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && (github.event_name != 'schedule' || steps.schedule-year.outputs.year == '2026') }}
         uses: actions/upload-artifact@v4
         with:
           name: playwright-failure-screenshots
