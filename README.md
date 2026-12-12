@@ -45,13 +45,13 @@ npm run test:chromium -- tests/saucedemo/checkout.spec.ts
 npm run test:saucedemo -- --list
 
 # Open a specific HTML report using the folder printed after the run
-npx playwright show-report playwright-report/2026-12-11T08-30-00.123Z-12345
+npx playwright show-report test-results/reporter/2026-12-11T08-30-00.123Z-12345
 
 # Check TypeScript
 npx tsc --noEmit
 ```
 
-Each run saves its HTML report in a separate folder under `playwright-report/`. The folder name includes the UTC run timestamp to the millisecond and the process ID. GitHub Actions uploads the report folder as part of the Playwright report artifact.
+Each run saves its HTML report in a separate folder under `test-results/reporter/`. The folder and HTML filename include the UTC run timestamp to the millisecond and the process ID. Open the run folder with `show-report` so report assets load correctly. GitHub Actions uploads the report directory as the Playwright report artifact.
 
 On unexpected SauceDemo failures in CI, Playwright captures a screenshot of the current page. The PNG filename includes the test name and the UTC capture time to the millisecond. Screenshots appear in the HTML report and in the `playwright-failure-screenshots` workflow artifact when captures are available.
 

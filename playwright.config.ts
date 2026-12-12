@@ -1,10 +1,13 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const reportTimestamp = new Date().toISOString();
-const reportFolder = `playwright-report/${reportTimestamp.replaceAll(':', '-')}-${process.pid}`;
+const reportId = `${reportTimestamp.replaceAll(':', '-')}-${process.pid}`;
+const reportFolder = `test-results/reporter/${reportId}`;
+const reportFilename = `playwright-report-${reportId}.html`;
 
 export default defineConfig({
   testDir: './tests',
+  outputDir: './test-results/artifacts',
   /* Run tests in files in parallel */
   fullyParallel: true,
   /* Fail the build on CI if you accidentally left test.only in the source code. */
@@ -14,7 +17,7 @@ export default defineConfig({
   /* Limit parallelism on CI. */
   workers: process.env.CI ? 2 : undefined,
   reporter: [
-    ['./reporters/environment.ts', { reportFolder }],
+    ['./reporters/environment.ts', { reportFolder, reportFilename }],
     ['list'],
     ['html', { outputFolder: reportFolder, title: `Playwright report — ${reportTimestamp}` }],
   ],

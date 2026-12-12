@@ -61,7 +61,7 @@ export default class EnvironmentReporter implements Reporter {
   private readonly startedAt = new Date();
   private config?: FullConfig;
 
-  constructor(private readonly options: { reportFolder: string }) {}
+  constructor(private readonly options: { reportFolder: string; reportFilename: string }) {}
 
   async preprocess({ config, suite }: { config: FullConfig; suite: Suite }): Promise<void> {
     this.config = config;
@@ -150,8 +150,8 @@ export default class EnvironmentReporter implements Reporter {
 
     const reportFolder = process.env.PLAYWRIGHT_HTML_OUTPUT_DIR || process.env.PLAYWRIGHT_HTML_REPORT ||
       join(dirname(this.config.configFile ?? '.'), this.options.reportFolder);
-    const reportFile = join(reportFolder, 'index.html');
-    const html = await readFile(reportFile, 'utf8').catch((error: NodeJS.ErrnoException) => {
+    const indexFile = join(reportFolder, 'index.html');
+    const html = await readFile(indexFile, 'utf8').catch((error: NodeJS.ErrnoException) => {
       if (error.code !== 'ENOENT')
         throw error;
     });
@@ -170,6 +170,19 @@ export default class EnvironmentReporter implements Reporter {
       showCustomMetadata();
       addEventListener('hashchange', showCustomMetadata);
     </script>`;
-    await writeFile(reportFile, html.replace('<head>', '<head>' + enableMetadata));
+    const { reportFilename } = this.options;
+    await writeFile(join(reportFolder, reportFilename), html.replace('<head>', '<head>' + enableMetadata));
+
+    // Keep the entry point Playwright expects and forward report links intact.
+    await writeFile(indexFile, `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Playwright report</title>
+  <script>location.replace(${JSON.stringify(reportFilename)} + location.search + location.hash);</script>
+</head>
+<body><a href="${reportFilename}">Open Playwright report</a></body>
+</html>
+`);
   }
 }
