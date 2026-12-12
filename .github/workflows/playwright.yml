@@ -30,11 +30,11 @@ jobs:
 
       - name: Check out repository
         if: github.event_name != 'schedule' || steps.schedule-year.outputs.year == '2026'
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up Node.js
         if: github.event_name != 'schedule' || steps.schedule-year.outputs.year == '2026'
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -56,7 +56,7 @@ jobs:
 
       - name: Upload Playwright report
         if: ${{ !cancelled() && steps.playwright.outputs.report_timestamp != '' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: playwright-report-${{ steps.playwright.outputs.report_timestamp }}
           path: test-results/reporter/
@@ -64,7 +64,7 @@ jobs:
 
       - name: Upload failure screenshots
         if: ${{ !cancelled() && (github.event_name != 'schedule' || steps.schedule-year.outputs.year == '2026') }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: playwright-failure-screenshots
           path: test-results/artifacts/**/failure-*.png
