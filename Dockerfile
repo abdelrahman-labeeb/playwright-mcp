@@ -7,7 +7,10 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 
-COPY playwright.config.ts tsconfig.json ./
+ARG INSTALL_CHROME=false
+RUN if [ "$INSTALL_CHROME" = "true" ]; then npx playwright install chrome; fi
+
+COPY playwright*.config.ts tsconfig.json ./
 COPY reporters/ reporters/
 COPY tests/ tests/
 

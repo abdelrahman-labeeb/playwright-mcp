@@ -1,6 +1,21 @@
 services:
   tests:
-    build: .
+    build:
+      context: .
+      args:
+        INSTALL_CHROME: ${CI:-false}
+    environment:
+      - CI
+      - GITHUB_ACTIONS
+      - GITHUB_SERVER_URL
+      - GITHUB_REPOSITORY
+      - GITHUB_RUN_ID
+      - GITHUB_HEAD_REF
+      - GITHUB_REF_NAME
+      - GITHUB_SHA
+      - GITHUB_EVENT_NAME
+      - GITHUB_RUN_NUMBER
+      - GITHUB_RUN_ATTEMPT
     init: true
     shm_size: 1gb
     volumes:

@@ -66,7 +66,7 @@ npx playwright show-report test-results/reporter/2026-12-11T08-30-00.123Z-12345
 npx tsc --noEmit
 ```
 
-Each run saves its HTML report in a separate folder under `test-results/reporter/`. The folder and HTML filename include the UTC run timestamp to the millisecond and the process ID. Open the run folder with `show-report` so report assets load correctly. GitHub Actions runs LambdaTest and SauceDemo in parallel jobs. Each job uses one Playwright worker to run tests in Google Chrome, Mobile Chrome, and Mobile Safari using the [CI configuration](playwright.ci.config.ts) and uploads its own report. A failure in one job leaves the other running.
+Each run saves its HTML report in a separate folder under `test-results/reporter/`. The folder and HTML filename include the UTC run timestamp to the millisecond and the process ID. Open the run folder with `show-report` so report assets load correctly. GitHub Actions runs LambdaTest and SauceDemo in parallel Docker Compose jobs using the same runner as local Docker tests. The CI image also installs Google Chrome. Each job uses one Playwright worker to run tests in Google Chrome, Mobile Chrome, and Mobile Safari using the [CI configuration](playwright.ci.config.ts) and uploads its own report. A failure in one job leaves the other running.
 
 The [environment reporter](reporters/environment.ts) prints system and run information before the tests start. Expand **Metadata** in the HTML report to see the same details, including the operating system, CPU architecture, Node.js, npm, Playwright and TypeScript versions, browser versions, worker and retry settings, and GitHub Actions run details when available.
 

@@ -24,7 +24,6 @@ jobs:
     timeout-minutes: 10
     env:
       CI: 'true'
-      PLAYWRIGHT_HTML_OPEN: never
     steps:
       - name: Check scheduled run year
         id: schedule-year
@@ -36,27 +35,12 @@ jobs:
         if: github.event_name != 'schedule' || steps.schedule-year.outputs.year == '2026'
         uses: actions/checkout@v5
 
-      - name: Set up Node.js
-        if: github.event_name != 'schedule' || steps.schedule-year.outputs.year == '2026'
-        uses: actions/setup-node@v5
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-
-      - name: Install npm dependencies
-        if: github.event_name != 'schedule' || steps.schedule-year.outputs.year == '2026'
-        run: npm ci
-
-      - name: Install Playwright browsers and system dependencies
-        if: github.event_name != 'schedule' || steps.schedule-year.outputs.year == '2026'
-        run: npx playwright install --with-deps chrome chromium webkit
-
-      - name: Run Chrome and mobile Playwright tests
+      - name: Run Chrome and mobile Playwright tests in Docker
         id: playwright
         if: github.event_name != 'schedule' || steps.schedule-year.outputs.year == '2026'
         run: |
           echo "report_timestamp=$(date -u +'%Y-%m-%dT%H-%M-%SZ')" >> "$GITHUB_OUTPUT"
-          npm run test:${{ matrix.site }} -- --config=playwright.ci.config.ts
+          sh scripts/test-docker.sh tests/${{ matrix.site }}/ --config=playwright.ci.config.ts
 
       - name: Upload Playwright report
         if: ${{ !cancelled() && steps.playwright.outputs.report_timestamp != '' }}
