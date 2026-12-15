@@ -1,3 +1,4 @@
+import { faker } from '@faker-js/faker';
 import { expect, test } from './fixtures';
 import { backpack } from './pages/products';
 
@@ -32,9 +33,9 @@ test('reviews the order total and completes checkout', async ({ sauce }) => {
   await expect(sauce.checkoutInformation.container).toBeVisible();
 
   await sauce.checkoutInformation.enterCustomerDetails({
-    firstName: 'Jane',
-    lastName: 'Tester',
-    postalCode: '10115',
+    firstName: faker.person.firstName(),
+    lastName: faker.person.lastName(),
+    postalCode: faker.location.zipCode('#####'),
   });
   await sauce.checkoutInformation.continue();
 
