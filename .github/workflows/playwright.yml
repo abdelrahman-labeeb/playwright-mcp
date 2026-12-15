@@ -13,18 +13,17 @@ on:
 permissions:
   contents: read
 
+env:
+  CI: 'true'
+
 jobs:
-  test:
-    name: Playwright tests (${{ matrix.site }})
-    strategy:
-      fail-fast: false
-      matrix:
-        site: [lambdatest, saucedemo]
+  lambdatest:
+    name: LambdaTest E2E tests
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
-      CI: 'true'
-    steps:
+      SITE: lambdatest
+    steps: &browser_steps
       - name: Check scheduled run year
         id: schedule-year
         if: github.event_name == 'schedule'
@@ -40,13 +39,13 @@ jobs:
         if: github.event_name != 'schedule' || steps.schedule-year.outputs.year == '2026'
         run: |
           echo "report_timestamp=$(date -u +'%Y-%m-%dT%H-%M-%SZ')" >> "$GITHUB_OUTPUT"
-          sh scripts/test-docker.sh tests/${{ matrix.site }}/ --config=playwright.ci.config.ts
+          sh scripts/test-docker.sh tests/${{ env.SITE }}/ --config=playwright.ci.config.ts
 
       - name: Upload Playwright report
         if: ${{ !cancelled() && steps.playwright.outputs.report_timestamp != '' }}
         uses: actions/upload-artifact@v6
         with:
-          name: playwright-report-${{ matrix.site }}-${{ steps.playwright.outputs.report_timestamp }}
+          name: playwright-report-${{ env.SITE }}-${{ steps.playwright.outputs.report_timestamp }}
           path: test-results/reporter/
           retention-days: 7
 
@@ -54,39 +53,52 @@ jobs:
         if: ${{ !cancelled() && (github.event_name != 'schedule' || steps.schedule-year.outputs.year == '2026') }}
         uses: actions/upload-artifact@v6
         with:
-          name: playwright-failure-screenshots-${{ matrix.site }}
+          name: playwright-failure-screenshots-${{ env.SITE }}
           path: test-results/artifacts/**/failure-*.png
           if-no-files-found: ignore
           retention-days: 7
 
+  saucedemo:
+    name: SauceDemo E2E tests
+    needs: lambdatest
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SITE: saucedemo
+    steps: *browser_steps
+
   api:
+    needs: saucedemo
+    if: ${{ !cancelled() }}
     name: Restful Booker API tests
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - name: Check scheduled run year
+        id: schedule-year
         if: github.event_name == 'schedule'
         run: |
-          echo "SCHEDULE_YEAR=$(TZ=Europe/Berlin date +%Y)" >> "$GITHUB_ENV"
+          echo "year=$(TZ=Europe/Berlin date +%Y)" >> "$GITHUB_OUTPUT"
 
       - name: Check out repository
-        if: github.event_name != 'schedule' || env.SCHEDULE_YEAR == '2026'
+        if: github.event_name != 'schedule' || steps.schedule-year.outputs.year == '2026'
         uses: actions/checkout@v5
 
       - name: Set up Node.js
-        if: github.event_name != 'schedule' || env.SCHEDULE_YEAR == '2026'
+        if: github.event_name != 'schedule' || steps.schedule-year.outputs.year == '2026'
         uses: actions/setup-node@v6
         with:
           node-version-file: .nvmrc
           cache: npm
 
       - name: Install dependencies
-        if: github.event_name != 'schedule' || env.SCHEDULE_YEAR == '2026'
+        if: github.event_name != 'schedule' || steps.schedule-year.outputs.year == '2026'
         run: npm ci
 
       - name: Run Restful Booker API tests
         id: playwright
-        if: github.event_name != 'schedule' || env.SCHEDULE_YEAR == '2026'
+        if: github.event_name != 'schedule' || steps.schedule-year.outputs.year == '2026'
         run: |
           echo "report_timestamp=$(date -u +'%Y-%m-%dT%H-%M-%SZ')" >> "$GITHUB_OUTPUT"
           npm run test:restful-booker
