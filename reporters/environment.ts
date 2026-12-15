@@ -120,6 +120,9 @@ export default class EnvironmentReporter implements Reporter {
       environment.Retries = String(projects[0].retries);
 
     const projectDetails = await Promise.all(projects.map(async project => {
+      if (project.name === 'api')
+        return { [projects.length === 1 ? 'Base URL' : 'API URL']: project.use.baseURL ?? 'Unavailable' };
+
       const { browserName = 'chromium', channel, launchOptions, headless } = project.use;
       const bundledVersion = (!channel || channel === 'chromium') && !launchOptions?.executablePath
         ? browserManifest.browsers.find(browser => browser.name === browserName)?.browserVersion

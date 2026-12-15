@@ -15,6 +15,10 @@ On Linux, if browser system dependencies are missing, run `npx playwright instal
 
 The default [Playwright configuration](playwright.config.ts) discovers specs recursively under `tests/` and runs them in Chromium, Firefox, WebKit, Mobile Chrome, and Mobile Safari. The mobile projects emulate a Samsung Galaxy S24 in Chromium and an iPhone 16 in WebKit. [The browser-channel configuration](playwright.channels.config.ts) defines Google Chrome and Microsoft Edge separately. To use those commands, install the corresponding browser or run `npx playwright install chrome` or `npx playwright install msedge`.
 
+## Restful Booker API tests
+
+After `npm ci`, run `npm run test:restful-booker` to execute the nine [Restful Booker](https://restful-booker.herokuapp.com/apidoc/index.html) tests. GitHub Actions runs this command in a separate Node.js job and uploads its own HTML report. The API job needs no Docker or browser installation. Each test that needs a booking creates its own. An `afterEach` hook removes the booking unless the DELETE test already removed it.
+
 ## Run locally with Docker
 
 Use npm and Docker Compose on Linux, macOS, or WSL with access to a running Docker daemon. Docker installs the project dependencies and provides the browsers, so you can skip the host installation steps above.
@@ -66,7 +70,7 @@ npx playwright show-report test-results/reporter/2026-12-11T08-30-00.123Z-12345
 npx tsc --noEmit
 ```
 
-Each run saves its HTML report in a separate folder under `test-results/reporter/`. The folder and HTML filename include the UTC run timestamp to the millisecond and the process ID. Open the run folder with `show-report` so report assets load correctly. GitHub Actions runs LambdaTest and SauceDemo in parallel Docker Compose jobs using the same runner as local Docker tests. The CI image also installs Google Chrome. Each job uses one Playwright worker to run tests in Google Chrome, Mobile Chrome, and Mobile Safari using the [CI configuration](playwright.ci.config.ts) and uploads its own report. A failure in one job leaves the other running.
+Each run saves its HTML report in a separate folder under `test-results/reporter/`. The folder and HTML filename include the UTC run timestamp to the millisecond and the process ID. Open the run folder with `show-report` so report assets load correctly. GitHub Actions runs LambdaTest and SauceDemo in parallel Docker Compose jobs using the same runner as local Docker tests. The CI image also installs Google Chrome. Each browser job uses one Playwright worker to run tests in Google Chrome, Mobile Chrome, and Mobile Safari using the [CI configuration](playwright.ci.config.ts) and uploads its own report. A failure in one job leaves the other running.
 
 The [environment reporter](reporters/environment.ts) prints system and run information before the tests start. Expand **Metadata** in the HTML report to see the same details, including the operating system, CPU architecture, Node.js, npm, Playwright and TypeScript versions, browser versions, worker and retry settings, and GitHub Actions run details when available.
 

@@ -58,3 +58,41 @@ jobs:
           path: test-results/artifacts/**/failure-*.png
           if-no-files-found: ignore
           retention-days: 7
+
+  api:
+    name: Restful Booker API tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check scheduled run year
+        if: github.event_name == 'schedule'
+        run: |
+          echo "SCHEDULE_YEAR=$(TZ=Europe/Berlin date +%Y)" >> "$GITHUB_ENV"
+
+      - name: Check out repository
+        if: github.event_name != 'schedule' || env.SCHEDULE_YEAR == '2026'
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        if: github.event_name != 'schedule' || env.SCHEDULE_YEAR == '2026'
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        if: github.event_name != 'schedule' || env.SCHEDULE_YEAR == '2026'
+        run: npm ci
+
+      - name: Run Restful Booker API tests
+        id: api-tests
+        if: github.event_name != 'schedule' || env.SCHEDULE_YEAR == '2026'
+        run: npm run test:restful-booker
+
+      - name: Upload API report
+        if: ${{ !cancelled() && (steps.api-tests.outcome == 'success' || steps.api-tests.outcome == 'failure') }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: playwright-report-restful-booker-${{ github.run_id }}-${{ github.run_attempt }}
+          path: test-results/reporter/
+          retention-days: 7

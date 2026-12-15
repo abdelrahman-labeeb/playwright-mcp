@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { restfulBookerUrl } from './tests/site-urls';
 
 const reportTimestamp = new Date().toISOString();
 const reportId = `${reportTimestamp.replaceAll(':', '-')}-${process.pid}`;
@@ -29,6 +30,7 @@ export default defineConfig({
 
   /* Configure desktop browsers and mobile emulation */
   projects: [
+    { name: 'api', testMatch: '**/*.api.ts', use: { baseURL: restfulBookerUrl } },
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
