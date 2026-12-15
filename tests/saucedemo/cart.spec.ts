@@ -1,12 +1,11 @@
 import { expect, test } from './fixtures';
 import { backpack, bikeLight } from './pages/products';
 
-test.beforeEach(async ({ sauce }) => {
+test('adds two products and displays them in the cart', async ({ sauce }) => {
+  await sauce.login.open();
   await sauce.login.signIn();
   await expect(sauce.catalog.heading).toHaveText('Products');
-});
 
-test('adds two products and displays them in the cart', async ({ sauce }) => {
   await sauce.catalog.addToCart(backpack);
   await sauce.catalog.addToCart(bikeLight);
   await expect(sauce.header.cartBadge).toHaveText('2');
@@ -18,6 +17,10 @@ test('adds two products and displays them in the cart', async ({ sauce }) => {
 });
 
 test('removes a product from the cart and clears the cart badge', async ({ sauce }) => {
+  await sauce.login.open();
+  await sauce.login.signIn();
+  await expect(sauce.catalog.heading).toHaveText('Products');
+
   await sauce.catalog.addToCart(backpack);
   await sauce.header.openCart();
   await expect(sauce.cart.heading).toHaveText('Your Cart');
@@ -28,6 +31,10 @@ test('removes a product from the cart and clears the cart badge', async ({ sauce
 });
 
 test('continues shopping with its cart contents retained', async ({ sauce }) => {
+  await sauce.login.open();
+  await sauce.login.signIn();
+  await expect(sauce.catalog.heading).toHaveText('Products');
+
   await sauce.catalog.addToCart(backpack);
   await sauce.header.openCart();
   await expect(sauce.cart.heading).toHaveText('Your Cart');

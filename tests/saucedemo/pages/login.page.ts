@@ -16,11 +16,13 @@ export class LoginPage {
     this.loginButton = this.container.getByTestId('login-button');
   }
 
-  async signIn(username = 'standard_user') {
+  async open() {
     await this.page.goto(sauceDemoUrl);
     await expect(this.page).toHaveTitle('Swag Labs');
     await expect(this.container).toBeVisible();
+  }
 
+  async signIn(username = 'standard_user') {
     await this.username.fill(username);
     await expect(this.username).toHaveValue(username);
     await this.password.fill('secret_sauce');

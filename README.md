@@ -112,9 +112,9 @@ npm run test:lambdatest -- --project=chromium
 | `tests/lambdatest/cart.spec.ts` | Add one iPhone and remove it from the cart |
 | `tests/lambdatest/checkout.spec.ts` | Open checkout and verify the cart item |
 
-The fixtures in `tests/lambdatest/fixtures.ts` provide the page objects in
-`tests/lambdatest/pages/` and set up an isolated cart for each cart and
-checkout test. The checkout test ends on the checkout screen.
+The `store` fixture supplies LambdaTest page objects. Each test opens the
+storefront and shows its own steps, including adding the iPhone in the cart
+and checkout tests. The checkout test ends on the checkout screen.
 
 For LambdaTest locators, use `getByTestId()` where the storefront exposes a
 test ID. The covered controls use existing HTML IDs, scoped exact accessible

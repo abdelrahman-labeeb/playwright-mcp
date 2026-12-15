@@ -1,12 +1,11 @@
 import { expect, test } from './fixtures';
 import { backpack } from './pages/products';
 
-test.beforeEach(async ({ sauce }) => {
+test('sorts the catalog by price from low to high', async ({ sauce }) => {
+  await sauce.login.open();
   await sauce.login.signIn();
   await expect(sauce.catalog.heading).toHaveText('Products');
-});
 
-test('sorts the catalog by price from low to high', async ({ sauce }) => {
   const prices = sauce.catalog.prices;
   await expect(prices.first()).toBeVisible();
   const originalPrices = await prices.allTextContents();
@@ -18,6 +17,10 @@ test('sorts the catalog by price from low to high', async ({ sauce }) => {
 });
 
 test('opens product details and returns to the catalog', async ({ sauce }) => {
+  await sauce.login.open();
+  await sauce.login.signIn();
+  await expect(sauce.catalog.heading).toHaveText('Products');
+
   await expect(sauce.catalog.productList).toBeVisible();
   await sauce.catalog.openProduct(backpack);
   await expect(sauce.productDetails.container).toBeVisible();

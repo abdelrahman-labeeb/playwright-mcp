@@ -2,6 +2,7 @@ import { expect, test } from './fixtures';
 import { backpack } from './pages/products';
 
 test('standard user can sign in and see the product catalog', async ({ sauce }) => {
+  await sauce.login.open();
   await sauce.login.signIn();
 
   await expect(sauce.catalog.heading).toHaveText('Products');
@@ -9,6 +10,7 @@ test('standard user can sign in and see the product catalog', async ({ sauce }) 
 });
 
 test('locked-out user sees an error and stays on the sign-in page', async ({ sauce }) => {
+  await sauce.login.open();
   await sauce.login.signIn('locked_out_user');
 
   await expect(sauce.login.error).toContainText('this user has been locked out');
@@ -16,6 +18,7 @@ test('locked-out user sees an error and stays on the sign-in page', async ({ sau
 });
 
 test('logs out from the menu and returns to sign-in', async ({ sauce }) => {
+  await sauce.login.open();
   await sauce.login.signIn();
   await expect(sauce.catalog.heading).toHaveText('Products');
 

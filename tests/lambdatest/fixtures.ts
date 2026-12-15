@@ -11,7 +11,7 @@ type StorePages = {
   checkout: CheckoutPage;
 };
 
-export const test = base.extend<{ store: StorePages; cartWithIPhone: CartPage }>({
+export const test = base.extend<{ store: StorePages }>({
   store: async ({ page }, use) => {
     await use({
       storefront: new StorefrontPage(page),
@@ -19,15 +19,6 @@ export const test = base.extend<{ store: StorePages; cartWithIPhone: CartPage }>
       cart: new CartPage(page),
       checkout: new CheckoutPage(page),
     });
-  },
-  cartWithIPhone: async ({ store }, use) => {
-    await store.storefront.open();
-    await store.storefront.featuredProduct(40).click();
-    await store.catalog.addToCartButton.click();
-    await expect(store.catalog.cartSuccess).toContainText('iPhone');
-    await store.cart.openFromConfirmation();
-    await expect(store.cart.productRow('iPhone')).toBeVisible();
-    await use(store.cart);
   },
 });
 
