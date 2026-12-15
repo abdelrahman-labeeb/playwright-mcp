@@ -1,6 +1,7 @@
 import { execFileSync, execSync } from 'node:child_process';
-import { readFile, writeFile } from 'node:fs/promises';
-import { availableParallelism, release, type as osType } from 'node:os';
+import { existsSync } from 'node:fs';
+import { readFile, statfs, writeFile } from 'node:fs/promises';
+import { availableParallelism, hostname, release, type as osType } from 'node:os';
 import { dirname, join } from 'node:path';
 import { chromium, firefox, webkit } from '@playwright/test';
 import type { FullConfig, Reporter, Suite } from '@playwright/test/reporter';
@@ -40,6 +41,25 @@ async function operatingSystem(): Promise<string> {
   return `${osType()} ${release()}`;
 }
 
+async function dockerDetails(): Promise<Record<string, string>> {
+  const env = process.env;
+  if (!env.TEST_DOCKER_IMAGE && !existsSync('/.dockerenv'))
+    return { Docker: 'No' };
+
+  const shm = await statfs('/dev/shm').catch(() => undefined);
+  const memory = process.constrainedMemory();
+  return {
+    Docker: 'Yes',
+    'Docker Base Image': env.TEST_DOCKER_IMAGE || 'Unavailable',
+    'Docker Engine Version': env.TEST_DOCKER_ENGINE || 'Unavailable',
+    'Docker Compose Version': env.TEST_DOCKER_COMPOSE || 'Unavailable',
+    'Container Hostname': hostname(),
+    'Container UID/GID': `${process.getuid?.()}/${process.getgid?.()}`,
+    'Memory Limit': memory > 0 && Number.isSafeInteger(memory) ? `${Math.round(memory / 1024 ** 2)} MiB` : 'Unlimited or unavailable',
+    'Shared Memory (/dev/shm)': shm ? `${Math.round(shm.blocks * shm.bsize / 1024 ** 2)} MiB` : 'Unavailable',
+  };
+}
+
 function berlinDate(date: Date): string {
   const parts = new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Europe/Berlin',
@@ -75,6 +95,7 @@ export default class EnvironmentReporter implements Reporter {
       Environment: env.TEST_ENV || 'Unspecified',
       'Base URL': `${sauceDemoUrl}, ${lambdaTestUrl}`,
       'Execution Platform': githubActions ? 'GitHub Actions' : env.CI ? 'CI' : 'Local',
+      ...await dockerDetails(),
       'Operating System': await operatingSystem(),
       Architecture: process.arch,
       Kernel: release(),
@@ -84,8 +105,8 @@ export default class EnvironmentReporter implements Reporter {
       'Playwright Version': require('@playwright/test/package.json').version,
       TypeScript: require('typescript/package.json').version,
       Workers: String(config.workers),
-      Branch: env.GITHUB_HEAD_REF || env.GITHUB_REF_NAME || gitValue(config.rootDir, 'rev-parse', '--abbrev-ref', 'HEAD'),
-      'Commit SHA': env.GITHUB_SHA || gitValue(config.rootDir, 'rev-parse', 'HEAD'),
+      Branch: env.GITHUB_HEAD_REF || env.GITHUB_REF_NAME || env.TEST_GIT_BRANCH || gitValue(config.rootDir, 'rev-parse', '--abbrev-ref', 'HEAD'),
+      'Commit SHA': env.GITHUB_SHA || env.TEST_GIT_SHA || gitValue(config.rootDir, 'rev-parse', 'HEAD'),
       Trigger: githubActions ? env.GITHUB_EVENT_NAME || 'Unavailable' : env.CI ? 'CI' : 'Local',
       'Run Number': env.GITHUB_RUN_NUMBER || 'N/A',
       'Run Attempt': env.GITHUB_RUN_ATTEMPT || 'N/A',

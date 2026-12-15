@@ -1,4 +1,7 @@
-FROM mcr.microsoft.com/playwright:v1.66.0-noble
+ARG PLAYWRIGHT_IMAGE=mcr.microsoft.com/playwright:v1.66.0-noble
+FROM ${PLAYWRIGHT_IMAGE}
+ARG PLAYWRIGHT_IMAGE
+ENV TEST_DOCKER_IMAGE=${PLAYWRIGHT_IMAGE}
 
 WORKDIR /app
 COPY package.json package-lock.json ./

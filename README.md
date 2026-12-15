@@ -70,6 +70,8 @@ Each run saves its HTML report in a separate folder under `test-results/reporter
 
 The [environment reporter](reporters/environment.ts) prints system and run information before the tests start. Expand **Metadata** in the HTML report to see the same details, including the operating system, CPU architecture, Node.js, npm, Playwright and TypeScript versions, browser versions, worker and retry settings, and GitHub Actions run details when available.
 
+The console and HTML report show whether tests ran in Docker. Docker runs also include the Playwright base image, Engine and Compose versions, container hostname, UID/GID, memory limit, and shared memory size. `npm run test:docker` passes the host Git branch and commit into the container without mounting the repository or Docker socket.
+
 On unexpected SauceDemo failures in CI, Playwright captures a screenshot of the current page. The PNG filename includes the test name and the UTC capture time to the millisecond. Screenshots appear in the HTML report and in the `playwright-failure-screenshots-saucedemo` workflow artifact when captures are available.
 
 ## Project structure
