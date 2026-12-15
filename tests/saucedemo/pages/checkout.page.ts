@@ -35,14 +35,32 @@ export class CheckoutInformationPage {
 export class CheckoutOverviewPage {
   readonly heading;
   readonly itemName;
+  readonly itemPrice;
+  readonly subtotal;
+  private readonly tax;
   readonly total;
   private readonly finishButton;
 
   constructor(private readonly page: Page) {
     this.heading = page.getByTestId('title');
     this.itemName = page.getByTestId('inventory-item-name');
+    this.itemPrice = page.getByTestId('inventory-item-price');
+    this.subtotal = page.getByTestId('subtotal-label');
+    this.tax = page.getByTestId('tax-label');
     this.total = page.getByTestId('total-label');
     this.finishButton = page.getByTestId('finish');
+  }
+
+  private cents(text: string) {
+    const amount = text.match(/\$(\d+)\.(\d{2})$/);
+    if (!amount) throw new Error(`Invalid currency amount: ${text}`);
+    return Number(amount[1]) * 100 + Number(amount[2]);
+  }
+
+  async totalWithTax(subtotal: string) {
+    const tax = await this.tax.innerText();
+    const totalCents = this.cents(subtotal) + this.cents(tax);
+    return `$${(totalCents / 100).toFixed(2)}`;
   }
 
   async finish() {

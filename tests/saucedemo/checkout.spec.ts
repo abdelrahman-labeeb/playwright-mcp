@@ -25,6 +25,7 @@ test('reviews the order total and completes checkout', async ({ sauce }) => {
   await sauce.login.signIn();
   await expect(sauce.catalog.heading).toHaveText('Products');
 
+  const catalogPrice = await sauce.catalog.price(backpack).innerText();
   await sauce.catalog.addToCart(backpack);
   await sauce.header.openCart();
   await expect(sauce.cart.heading).toHaveText('Your Cart');
@@ -41,7 +42,11 @@ test('reviews the order total and completes checkout', async ({ sauce }) => {
 
   await expect(sauce.checkoutOverview.heading).toHaveText('Checkout: Overview');
   await expect(sauce.checkoutOverview.itemName).toHaveText(backpack.name);
-  await expect(sauce.checkoutOverview.total).toHaveText('Total: $32.39');
+  await expect(sauce.checkoutOverview.itemPrice).toHaveText(catalogPrice);
+  await expect(sauce.checkoutOverview.subtotal).toHaveText(`Item total: ${catalogPrice}`);
+
+  const expectedTotal = await sauce.checkoutOverview.totalWithTax(catalogPrice);
+  await expect(sauce.checkoutOverview.total).toHaveText(`Total: ${expectedTotal}`);
 
   await sauce.checkoutOverview.finish();
   await expect(sauce.checkoutComplete.confirmation).toHaveText('Thank you for your order!');

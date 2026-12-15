@@ -18,6 +18,10 @@ export class CatalogPage {
     return productCard(this.page, product);
   }
 
+  price(product: Product) {
+    return this.product(product).getByTestId('inventory-item-price');
+  }
+
   removeButton(product: Product) {
     return this.product(product).getByTestId(`remove-${product.slug}`);
   }
