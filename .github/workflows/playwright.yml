@@ -85,14 +85,16 @@ jobs:
         run: npm ci
 
       - name: Run Restful Booker API tests
-        id: api-tests
+        id: playwright
         if: github.event_name != 'schedule' || env.SCHEDULE_YEAR == '2026'
-        run: npm run test:restful-booker
+        run: |
+          echo "report_timestamp=$(date -u +'%Y-%m-%dT%H-%M-%SZ')" >> "$GITHUB_OUTPUT"
+          npm run test:restful-booker
 
-      - name: Upload API report
-        if: ${{ !cancelled() && (steps.api-tests.outcome == 'success' || steps.api-tests.outcome == 'failure') }}
+      - name: Upload Playwright report
+        if: ${{ !cancelled() && steps.playwright.outputs.report_timestamp != '' }}
         uses: actions/upload-artifact@v6
         with:
-          name: playwright-report-restful-booker-${{ github.run_id }}-${{ github.run_attempt }}
+          name: playwright-report-restful-booker-${{ steps.playwright.outputs.report_timestamp }}
           path: test-results/reporter/
           retention-days: 7
