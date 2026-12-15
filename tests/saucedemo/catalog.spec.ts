@@ -4,7 +4,7 @@ import { backpack } from './pages/products';
 test('sorts the catalog by price from low to high', async ({ sauce }) => {
   await sauce.login.open();
   await sauce.login.signIn();
-  await expect(sauce.catalog.heading).toHaveText('Products');
+  await sauce.catalog.verifyHeading();
 
   const prices = sauce.catalog.prices;
   await expect(prices.first()).toBeVisible();
@@ -19,7 +19,7 @@ test('sorts the catalog by price from low to high', async ({ sauce }) => {
 test('opens product details and returns to the catalog', async ({ sauce }) => {
   await sauce.login.open();
   await sauce.login.signIn();
-  await expect(sauce.catalog.heading).toHaveText('Products');
+  await sauce.catalog.verifyHeading();
 
   await expect(sauce.catalog.productList).toBeVisible();
   await sauce.catalog.openProduct(backpack);
@@ -28,7 +28,7 @@ test('opens product details and returns to the catalog', async ({ sauce }) => {
   await expect(sauce.productDetails.name).toHaveText(backpack.name);
 
   await sauce.productDetails.returnToCatalog();
-  await expect(sauce.catalog.heading).toHaveText('Products');
+  await sauce.catalog.verifyHeading();
   await expect(sauce.catalog.productList).toBeVisible();
   await expect(sauce.productDetails.container).toBeHidden();
 });

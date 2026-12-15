@@ -33,7 +33,7 @@ export class CheckoutInformationPage {
 }
 
 export class CheckoutOverviewPage {
-  readonly heading;
+  private readonly heading;
   readonly itemName;
   readonly itemPrice;
   readonly subtotal;
@@ -49,6 +49,10 @@ export class CheckoutOverviewPage {
     this.tax = page.getByTestId('tax-label');
     this.total = page.getByTestId('total-label');
     this.finishButton = page.getByTestId('finish');
+  }
+
+  async verifyHeading() {
+    await expect(this.heading).toHaveText('Checkout: Overview');
   }
 
   private cents(text: string) {

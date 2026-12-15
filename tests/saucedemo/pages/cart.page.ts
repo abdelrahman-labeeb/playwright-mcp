@@ -2,7 +2,7 @@ import { expect, type Page } from '@playwright/test';
 import { productCard, type Product } from './products';
 
 export class CartPage {
-  readonly heading;
+  private readonly heading;
   private readonly checkoutButton;
   private readonly continueShoppingButton;
 
@@ -10,6 +10,10 @@ export class CartPage {
     this.heading = page.getByTestId('title');
     this.checkoutButton = page.getByTestId('checkout');
     this.continueShoppingButton = page.getByTestId('continue-shopping');
+  }
+
+  async verifyHeading() {
+    await expect(this.heading).toHaveText('Your Cart');
   }
 
   product(product: Product) {

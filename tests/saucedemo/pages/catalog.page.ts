@@ -2,7 +2,7 @@ import { expect, type Page } from '@playwright/test';
 import { productCard, type Product } from './products';
 
 export class CatalogPage {
-  readonly heading;
+  private readonly heading;
   readonly productList;
   readonly sortControl;
   readonly prices;
@@ -12,6 +12,10 @@ export class CatalogPage {
     this.productList = page.getByTestId('inventory-list');
     this.sortControl = page.getByTestId('product-sort-container');
     this.prices = page.getByTestId('inventory-item-price');
+  }
+
+  async verifyHeading() {
+    await expect(this.heading).toHaveText('Products');
   }
 
   product(product: Product) {

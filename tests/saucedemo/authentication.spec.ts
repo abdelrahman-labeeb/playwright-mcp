@@ -5,7 +5,7 @@ test('standard user can sign in and see the product catalog', async ({ sauce }) 
   await sauce.login.open();
   await sauce.login.signIn();
 
-  await expect(sauce.catalog.heading).toHaveText('Products');
+  await sauce.catalog.verifyHeading();
   await expect(sauce.catalog.product(backpack)).toBeVisible();
 });
 
@@ -20,7 +20,7 @@ test('locked-out user sees an error and stays on the sign-in page', async ({ sau
 test('logs out from the menu and returns to sign-in', async ({ sauce }) => {
   await sauce.login.open();
   await sauce.login.signIn();
-  await expect(sauce.catalog.heading).toHaveText('Products');
+  await sauce.catalog.verifyHeading();
 
   await sauce.header.logOut();
   await expect(sauce.login.container).toBeVisible();

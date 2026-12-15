@@ -1,10 +1,11 @@
-import type { Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
 export class CatalogPage {
   constructor(private readonly page: Page) {}
 
-  heading(name: string) {
-    return this.page.locator('#content').getByRole('heading', { level: 1, name, exact: true });
+  async verifyHeading(name: string) {
+    const heading = this.page.locator('#content').getByRole('heading', { level: 1, name, exact: true });
+    await expect(heading).toBeVisible();
   }
 
   productLink(slug: string) {
