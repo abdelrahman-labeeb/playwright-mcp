@@ -15,6 +15,19 @@ On Linux, if browser system dependencies are missing, run `npx playwright instal
 
 The default [Playwright configuration](playwright.config.ts) discovers specs recursively under `tests/` and runs them in Chromium, Firefox, WebKit, Mobile Chrome, and Mobile Safari. The mobile projects emulate a Samsung Galaxy S24 in Chromium and an iPhone 16 in WebKit. [The browser-channel configuration](playwright.channels.config.ts) defines Google Chrome and Microsoft Edge separately. To use those commands, install the corresponding browser or run `npx playwright install chrome` or `npx playwright install msedge`.
 
+## Run locally with Docker
+
+Use npm and Docker Compose on Linux, macOS, or WSL with access to a running Docker daemon. Docker installs the project dependencies and provides the browsers, so you can skip the host installation steps above.
+
+```bash
+npm run test:docker
+npm run test:docker -- tests/saucedemo/ --project=chromium
+```
+
+The first command runs both sites across all five default projects. The second runs only SauceDemo in Chromium. Each run builds the image using Docker’s cache and removes the container when it finishes. Reports and artifacts stay in `test-results/` on the host.
+
+Keep the Playwright image tag in `Dockerfile` aligned with the `@playwright/test` version in `package-lock.json`.
+
 ## Run the tests
 
 | Command | What it runs |

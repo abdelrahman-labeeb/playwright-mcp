@@ -1,0 +1,7 @@
+services:
+  tests:
+    build: .
+    init: true
+    shm_size: 1gb
+    volumes:
+      - ./test-results:/app/test-results

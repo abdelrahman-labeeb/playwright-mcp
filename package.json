@@ -14,7 +14,8 @@
     "test:chrome": "playwright test --config=playwright.channels.config.ts --project=chrome",
     "test:edge": "playwright test --config=playwright.channels.config.ts --project=edge",
     "test:saucedemo": "playwright test tests/saucedemo/",
-    "test:lambdatest": "playwright test tests/lambdatest/"
+    "test:lambdatest": "playwright test tests/lambdatest/",
+    "test:docker": "mkdir -p test-results && docker compose run --build --rm --user \"$(id -u):$(id -g)\" tests"
   },
   "keywords": [],
   "author": "",
