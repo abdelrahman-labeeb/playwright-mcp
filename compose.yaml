@@ -6,6 +6,7 @@ services:
         INSTALL_CHROME: ${CI:-false}
     environment:
       - CI
+      - REPORT_MACHINE_INFO
       - GITHUB_ACTIONS
       - GITHUB_SERVER_URL
       - GITHUB_REPOSITORY

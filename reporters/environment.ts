@@ -88,6 +88,11 @@ export default class EnvironmentReporter implements Reporter {
 
     const env = process.env;
     const githubActions = env.GITHUB_ACTIONS === 'true';
+    const reportMachineInfo = env.REPORT_MACHINE_INFO === undefined
+      ? githubActions || env.CI === 'true' || env.CI === '1'
+      : env.REPORT_MACHINE_INFO === 'true';
+    if (!reportMachineInfo) return;
+
     const runUrl = githubActions && env.GITHUB_SERVER_URL && env.GITHUB_REPOSITORY && env.GITHUB_RUN_ID
       ? `${env.GITHUB_SERVER_URL}/${env.GITHUB_REPOSITORY}/actions/runs/${env.GITHUB_RUN_ID}`
       : 'N/A';

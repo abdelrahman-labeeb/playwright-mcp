@@ -74,7 +74,7 @@ Each run saves its HTML report in a separate folder under `test-results/reporter
 
 GitHub Actions runs LambdaTest first, then SauceDemo, then the Restful Booker API tests. The browser jobs use Docker and the API job uses Node.js directly. Each job uses two Playwright workers and uploads its own HTML report, for three reports per workflow run. A test failure in one suite allows the remaining suites to run. The browser jobs use Google Chrome, Mobile Chrome, and Mobile Safari via the [CI configuration](playwright.ci.config.ts).
 
-The [environment reporter](reporters/environment.ts) prints system and run information before the tests start. Expand **Metadata** in the HTML report to see the same details, including the operating system, CPU architecture, Node.js, npm, Playwright and TypeScript versions, browser versions, worker and retry settings, and GitHub Actions run details when available.
+The [environment reporter](reporters/environment.ts) defaults to off locally, including Docker runs, and on in CI. Set `REPORT_MACHINE_INFO=true` to include machine and run details in the terminal and the HTML report’s **Metadata** section, for example `REPORT_MACHINE_INFO=true npm run test:chromium`. Set `REPORT_MACHINE_INFO=false` to disable these details even in CI. HTML reports are generated either way.
 
 The console and HTML report show whether tests ran in Docker. Docker runs also include the Playwright base image, Engine and Compose versions, container hostname, UID/GID, memory limit, and shared memory size. `npm run test:docker` passes the host Git branch and commit into the container without mounting the repository or Docker socket.
 
